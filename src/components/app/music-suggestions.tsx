@@ -24,9 +24,8 @@ export default function MusicSuggestions() {
   const { toast } = useToast();
   const firestore = useFirestore();
 
-  // This query will now correctly react to changes in `selectedGenre`
   const songsQuery = useMemoFirebase(() => {
-    if (!firestore || !selectedGenre) return null;
+    if (!firestore) return null;
     return query(
       collection(firestore, 'songs'),
       where('genre', '==', selectedGenre),
