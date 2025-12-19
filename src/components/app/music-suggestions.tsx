@@ -3,10 +3,8 @@
 import { useState } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, limit } from 'firebase/firestore';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
 import { usePlaylist } from '@/hooks/use-playlist';
 import { useToast } from '@/hooks/use-toast';
 import SongCard from './song-card';
@@ -46,7 +44,7 @@ export default function MusicSuggestions() {
   };
 
   const handleGenreChange = (value: string) => {
-    setSelectedGenre(value === 'all' ? '' : value);
+    setSelectedGenre(value);
   };
 
   return (

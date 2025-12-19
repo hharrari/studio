@@ -32,10 +32,6 @@
       "type": "object",
       "description": "Represents a user-created playlist.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the playlist."
-        },
         "userId": {
           "type": "string",
           "description": "Reference to User. (Relationship: User 1:N Playlist)"
@@ -53,7 +49,6 @@
         }
       },
       "required": [
-        "id",
         "userId",
         "name",
         "songs"
@@ -65,10 +60,6 @@
       "type": "object",
       "description": "Represents a song in the music library.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the song."
-        },
         "songName": {
           "type": "string",
           "description": "Name of the song."
@@ -83,7 +74,6 @@
         }
       },
       "required": [
-        "id",
         "songName",
         "artistName",
         "genre"
@@ -149,22 +139,22 @@
             }
           ],
           "initialData": [
-            { "id": "1", "songName": "Blinding Lights", "artistName": "The Weeknd", "genre": "Pop" },
-            { "id": "2", "songName": "Bohemian Rhapsody", "artistName": "Queen", "genre": "Rock" },
-            { "id": "3", "songName": "Sicko Mode", "artistName": "Travis Scott", "genre": "Hip-Hop" },
-            { "id": "4", "songName": "No Scrubs", "artistName": "TLC", "genre": "R&B" },
-            { "id": "5", "songName": "Strobe", "artistName": "deadmau5", "genre": "Electronic" },
-            { "id": "6", "songName": "So What", "artistName": "Miles Davis", "genre": "Jazz" },
-            { "id": "7", "songName": "Symphony No. 5", "artistName": "Ludwig van Beethoven", "genre": "Classical" },
-            { "id": "8", "songName": "Jolene", "artistName": "Dolly Parton", "genre": "Country" },
-            { "id": "9", "songName": "Three Little Birds", "artistName": "Bob Marley", "genre": "Reggae" },
-            { "id": "10", "songName": "The Less I Know The Better", "artistName": "Tame Impala", "genre": "Indie" },
-            { "id": "11",_owner: "this document is not owned and is publicly available", "songName": "Smells Like Teen Spirit", "artistName": "Nirvana", "genre": "Alternative" },
-            { "id": "12", "songName": "Master of Puppets", "artistName": "Metallica", "genre": "Metal" },
-            { "id": "13", "songName": "The Times They Are a-Changin'", "artistName": "Bob Dylan", "genre": "Folk" },
-            { "id": "14", "songName": "The Thrill Is Gone", "artistName": "B.B. King", "genre": "Blues" },
-            { "id": "15", "songName": "Get Up (I Feel Like Being a) Sex Machine", "artistName": "James Brown", "genre": "Funk" },
-            { "id": "16", "songName": "Respect", "artistName": "Aretha Franklin", "genre": "Soul" }
+            { "songName": "Blinding Lights", "artistName": "The Weeknd", "genre": "Pop" },
+            { "songName": "Bohemian Rhapsody", "artistName": "Queen", "genre": "Rock" },
+            { "songName": "Sicko Mode", "artistName": "Travis Scott", "genre": "Hip-Hop" },
+            { "songName": "No Scrubs", "artistName": "TLC", "genre": "R&B" },
+            { "songName": "Strobe", "artistName": "deadmau5", "genre": "Electronic" },
+            { "songName": "So What", "artistName": "Miles Davis", "genre": "Jazz" },
+            { "songName": "Symphony No. 5", "artistName": "Ludwig van Beethoven", "genre": "Classical" },
+            { "songName": "Jolene", "artistName": "Dolly Parton", "genre": "Country" },
+            { "songName": "Three Little Birds", "artistName": "Bob Marley", "genre": "Reggae" },
+            { "songName": "The Less I Know The Better", "artistName": "Tame Impala", "genre": "Indie" },
+            { "songName": "Smells Like Teen Spirit", "artistName": "Nirvana", "genre": "Alternative" },
+            { "songName": "Master of Puppets", "artistName": "Metallica", "genre": "Metal" },
+            { "songName": "The Times They Are a-Changin'", "artistName": "Bob Dylan", "genre": "Folk" },
+            { "songName": "The Thrill Is Gone", "artistName": "B.B. King", "genre": "Blues" },
+            { "songName": "Get Up (I Feel Like Being a) Sex Machine", "artistName": "James Brown", "genre": "Funk" },
+            { "songName": "Respect", "artistName": "Aretha Franklin", "genre": "Soul" }
           ]
         }
       }
