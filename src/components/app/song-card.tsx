@@ -4,17 +4,16 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Play, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import type { Song } from './music-suggestions';
 
 interface SongCardProps {
-  song: string;
+  song: Song;
   onAdd: () => void;
 }
 
 export default function SongCard({ song, onAdd }: SongCardProps) {
   const { toast } = useToast();
-  // Handles cases where AI might not include an artist
-  const [title, artist] = song.includes(' - ') ? song.split(' - ') : [song, 'Unknown Artist'];
-
+  
   const handlePlay = () => {
     toast({
       title: 'Feature coming soon!',
@@ -25,8 +24,8 @@ export default function SongCard({ song, onAdd }: SongCardProps) {
   return (
     <Card className="flex flex-col justify-between transform transition-transform duration-300 hover:scale-105 hover:shadow-xl bg-card">
       <CardHeader>
-        <CardTitle className="text-lg truncate">{title}</CardTitle>
-        <CardDescription className="truncate">{artist}</CardDescription>
+        <CardTitle className="text-lg truncate">{song.songName}</CardTitle>
+        <CardDescription className="truncate">{song.artistName}</CardDescription>
       </CardHeader>
       <CardFooter className="flex justify-end pt-4">
         <Button variant="ghost" size="icon" onClick={handlePlay} className="mr-2">

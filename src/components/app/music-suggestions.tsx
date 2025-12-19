@@ -1,101 +1,73 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { generateMusicSuggestions } from '@/ai/flows/generate-music-suggestions';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, limit } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 import { usePlaylist } from '@/hooks/use-playlist';
 import { useToast } from '@/hooks/use-toast';
 import SongCard from './song-card';
+import { genres } from '@/lib/music-data';
 
-const formSchema = z.object({
-  preferences: z.string().min(10, 'Please describe your music taste in a bit more detail.'),
-});
-
-type FormValues = z.infer<typeof formSchema>;
+export type Song = {
+  id: string;
+  songName: string;
+  artistName: string;
+  genre: string;
+}
 
 export default function MusicSuggestions() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [selectedGenre, setSelectedGenre] = useState<string>('');
   const { addSong } = usePlaylist();
   const { toast } = useToast();
+  const firestore = useFirestore();
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      preferences: '',
-    },
-  });
-
-  async function onSubmit(values: FormValues) {
-    setIsLoading(true);
-    setSuggestions([]);
-    try {
-      const result = await generateMusicSuggestions(values);
-      setSuggestions(result.suggestions);
-    } catch (error) {
-      console.error(error);
-      toast({
-        title: 'Error',
-        description: 'Failed to get music suggestions. Please try again.',
-        variant: 'destructive',
-      });
+  const songsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    const songsCollection = collection(firestore, 'songs');
+    if (selectedGenre) {
+      return query(songsCollection, where('genre', '==', selectedGenre), limit(12));
     }
-    setIsLoading(false);
-  }
+    return query(songsCollection, limit(12));
+  }, [firestore, selectedGenre]);
+  
+  const { data: songs, isLoading } = useCollection<Song>(songsQuery);
 
-  const handleAddSong = (song: string) => {
-    addSong(song);
+  const handleAddSong = (song: Song) => {
+    const songIdentifier = `${song.songName} - ${song.artistName}`;
+    addSong(songIdentifier);
     toast({
       title: 'Added to playlist',
-      description: `"${song}" has been added to your playlist.`,
+      description: `"${songIdentifier}" has been added to your playlist.`,
     });
   };
 
   return (
-    <Card className="w-full max-w-3xl mx-auto border-2 shadow-lg">
+    <Card className="w-full max-w-5xl mx-auto border-2 shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">Discover New Music</CardTitle>
-        <CardDescription>Tell us what you're in the mood for, and we'll find your next favorite tracks.</CardDescription>
+        <CardTitle className="font-headline text-2xl">Discover Music</CardTitle>
+        <CardDescription>Browse songs from our collection. Filter by genre to find something new.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="preferences"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Music Preferences</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="e.g., 'I love 80s synth-pop and modern indie rock. Artists like The Cure, Tame Impala, and LCD Soundsystem...'"
-                      className="min-h-[100px] resize-y"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLoading ? 'Generating...' : 'Get Suggestions'}
-            </Button>
-          </form>
-        </Form>
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+          <Select onValueChange={setSelectedGenre} value={selectedGenre}>
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <SelectValue placeholder="Filter by genre" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">All Genres</SelectItem>
+              {genres.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
 
-        {(isLoading || suggestions.length > 0) && (
-          <div className="mt-8">
-            <h3 className="text-xl font-semibold mb-4 font-headline">Here's what we found for you:</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {isLoading && Array.from({ length: 6 }).map((_, i) => (
+        <div>
+          {isLoading && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {Array.from({ length: 8 }).map((_, i) => (
                   <Card key={i} className="animate-pulse">
                       <CardHeader>
                           <div className="h-5 w-3/4 bg-muted rounded-md" />
@@ -106,12 +78,22 @@ export default function MusicSuggestions() {
                       </CardContent>
                   </Card>
               ))}
-              {!isLoading && suggestions.map((song, index) => (
-                <SongCard key={index} song={song} onAdd={() => handleAddSong(song)} />
+            </div>
+          )}
+          {!isLoading && songs && songs.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {songs.map((song) => (
+                <SongCard key={song.id} song={song} onAdd={() => handleAddSong(song)} />
               ))}
             </div>
-          </div>
-        )}
+          )}
+          {!isLoading && (!songs || songs.length === 0) && (
+            <div className="text-center text-muted-foreground py-12">
+              <p className="font-semibold">No songs found.</p>
+              <p className="text-sm">Try selecting a different genre or check back later.</p>
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

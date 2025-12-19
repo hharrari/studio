@@ -5,9 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import AppHeader from '@/components/app/header';
 import MusicSuggestions from '@/components/app/music-suggestions';
-import AiDjTool from '@/components/app/ai-dj-tool';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Music, SlidersHorizontal } from 'lucide-react';
+import { Music } from 'lucide-react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -36,7 +34,7 @@ export default function Home() {
           </div>
         </main>
         <footer className="text-center p-4 text-muted-foreground text-sm">
-          Powered by GenAI. Built with Next.js and Firebase.
+          Built with Next.js and Firebase.
         </footer>
       </div>
     );
@@ -67,28 +65,12 @@ export default function Home() {
             </p>
           </div>
         </div>
-
-        <Tabs defaultValue="suggestions" className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-2 mx-auto">
-            <TabsTrigger value="suggestions">
-              <Music className="mr-2" />
-              Suggestions
-            </TabsTrigger>
-            <TabsTrigger value="dj-tool">
-              <SlidersHorizontal className="mr-2" />
-              AI DJ Tool
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="suggestions" className="mt-6">
-            <MusicSuggestions />
-          </TabsContent>
-          <TabsContent value="dj-tool" className="mt-6">
-            <AiDjTool />
-          </TabsContent>
-        </Tabs>
+        <div className="mt-6">
+          <MusicSuggestions />
+        </div>
       </main>
       <footer className="text-center p-4 text-muted-foreground text-sm">
-        Powered by GenAI. Built with Next.js and Firebase.
+        Built with Next.js and Firebase.
       </footer>
     </div>
   );
