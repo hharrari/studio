@@ -28,7 +28,7 @@ export default function MusicSuggestions() {
   const songsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     const songsCollection = collection(firestore, 'songs');
-    if (selectedGenre) {
+    if (selectedGenre && selectedGenre !== 'all') {
       return query(songsCollection, where('genre', '==', selectedGenre), limit(12));
     }
     return query(songsCollection, limit(12));
@@ -45,6 +45,10 @@ export default function MusicSuggestions() {
     });
   };
 
+  const handleGenreChange = (value: string) => {
+    setSelectedGenre(value === 'all' ? '' : value);
+  };
+
   return (
     <Card className="w-full max-w-5xl mx-auto border-2 shadow-lg">
       <CardHeader>
@@ -53,12 +57,12 @@ export default function MusicSuggestions() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <Select onValueChange={setSelectedGenre} value={selectedGenre}>
+          <Select onValueChange={handleGenreChange} value={selectedGenre || 'all'}>
             <SelectTrigger className="w-full sm:w-[200px]">
               <SelectValue placeholder="Filter by genre" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Genres</SelectItem>
+              <SelectItem value="all">All Genres</SelectItem>
               {genres.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -83,7 +87,7 @@ export default function MusicSuggestions() {
           {!isLoading && songs && songs.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {songs.map((song) => (
-                <SongCard key={song.id} song={song} onAdd={() => handleAddSong(song)} />
+                <SongCard key={song.id} song={{...song, id: song.id.toString()}} onAdd={() => handleAddSong(song)} />
               ))}
             </div>
           )}
