@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, limit } from 'firebase/firestore';
+import { collection, query, where, limit, onSnapshot } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlaylist } from '@/hooks/use-playlist';
@@ -18,7 +18,7 @@ export type Song = {
 }
 
 export default function MusicSuggestions() {
-  const [selectedGenre, setSelectedGenre] = useState<string>('');
+  const [selectedGenre, setSelectedGenre] = useState<string>('all');
   const { addSong } = usePlaylist();
   const { toast } = useToast();
   const firestore = useFirestore();
@@ -55,7 +55,7 @@ export default function MusicSuggestions() {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <Select onValueChange={handleGenreChange} value={selectedGenre || 'all'}>
+          <Select onValueChange={handleGenreChange} value={selectedGenre}>
             <SelectTrigger className="w-full sm:w-[200px]">
               <SelectValue placeholder="Filter by genre" />
             </SelectTrigger>
@@ -85,7 +85,7 @@ export default function MusicSuggestions() {
           {!isLoading && songs && songs.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {songs.map((song) => (
-                <SongCard key={song.id} song={{...song, id: song.id.toString()}} onAdd={() => handleAddSong(song)} />
+                <SongCard key={song.id} song={song} onAdd={() => handleAddSong(song)} />
               ))}
             </div>
           )}

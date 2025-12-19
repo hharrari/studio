@@ -4,10 +4,15 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Play, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import type { Song } from './music-suggestions';
+
+// The component now expects a consistent object shape.
+interface Song {
+  songName: string;
+  artistName: string;
+}
 
 interface SongCardProps {
-  song: Song | { songName: string, artistName: string };
+  song: Song;
   onAdd: () => void;
 }
 
@@ -21,14 +26,11 @@ export default function SongCard({ song, onAdd }: SongCardProps) {
     });
   };
 
-  const songName = 'songName' in song ? song.songName : song.toString().split(' - ')[0];
-  const artistName = 'artistName' in song ? song.artistName : song.toString().split(' - ')[1] || '';
-
   return (
     <Card className="flex flex-col justify-between transform transition-transform duration-300 hover:scale-105 hover:shadow-xl bg-card">
       <CardHeader>
-        <CardTitle className="text-lg truncate">{songName}</CardTitle>
-        <CardDescription className="truncate">{artistName}</CardDescription>
+        <CardTitle className="text-lg truncate">{song.songName}</CardTitle>
+        <CardDescription className="truncate">{song.artistName}</CardDescription>
       </CardHeader>
       <CardFooter className="flex justify-end pt-4">
         <Button variant="ghost" size="icon" onClick={handlePlay} className="mr-2">

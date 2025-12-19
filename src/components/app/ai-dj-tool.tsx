@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { aiDjTool, type AiDjToolOutput } from '@/ai/flows/ai-dj-tool';
 import { genres, tempos, keys, scales } from '@/lib/music-data';
 
 import { Button } from '@/components/ui/button';
@@ -16,6 +15,10 @@ import { Loader2 } from 'lucide-react';
 import { usePlaylist } from '@/hooks/use-playlist';
 import { useToast } from '@/hooks/use-toast';
 import SongCard from './song-card';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, limit } from 'firebase/firestore';
+import type { Song } from './music-suggestions';
+
 
 const formSchema = z.object({
   genre: z.string().min(1, 'Please select a genre.'),
@@ -29,9 +32,10 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function AiDjTool() {
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<AiDjToolOutput | null>(null);
+  const [result, setResult] = useState<Song[] | null>(null);
   const { addSong } = usePlaylist();
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -44,12 +48,26 @@ export default function AiDjTool() {
     setIsLoading(true);
     setResult(null);
     try {
-      const input = {
-        ...values,
-        key: `${values.key} ${values.scale}`,
-      };
-      const response = await aiDjTool(input);
-      setResult(response);
+      const songsQuery = query(
+        collection(firestore, 'songs'),
+        where('genre', '==', values.genre),
+        limit(6)
+      );
+      const unsubscribe = onSnapshot(songsQuery, (snapshot) => {
+        const songs = snapshot.docs.map(doc => ({...doc.data(), id: doc.id } as Song));
+        setResult(songs);
+        setIsLoading(false);
+        unsubscribe();
+      }, (error) => {
+        console.error(error);
+        toast({
+          title: 'Error',
+          description: 'Failed to generate DJ mix. Please try again.',
+          variant: 'destructive',
+        });
+        setIsLoading(false);
+      });
+
     } catch (error) {
       console.error(error);
       toast({
@@ -57,22 +75,23 @@ export default function AiDjTool() {
         description: 'Failed to generate DJ mix. Please try again.',
         variant: 'destructive',
       });
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }
   
-  const handleAddSong = (song: string) => {
-    addSong(song);
+  const handleAddSong = (song: Song) => {
+    const songIdentifier = `${song.songName} - ${song.artistName}`;
+    addSong(songIdentifier);
     toast({
       title: 'Added to playlist',
-      description: `"${song}" has been added to your playlist.`,
+      description: `"${songIdentifier}" has been added to your playlist.`,
     });
   };
 
   return (
     <Card className="w-full max-w-3xl mx-auto border-2 shadow-lg">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">AI DJ Mix Generator</CardTitle>
+        <CardTitle className="font-headline text-2xl">DJ Mix Generator</CardTitle>
         <CardDescription>Craft the perfect mix. Select the genre, tempo, and key to get started.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -127,7 +146,7 @@ export default function AiDjTool() {
             <FormField control={form.control} name="userPreferences" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Additional Preferences (Optional)</FormLabel>
-                  <FormControl><Input placeholder="e.g., 'include female vocalists', 'instrumental tracks only'" {...field} /></FormControl>
+                  <FormControl><Input placeholder="e.g., 'energetic tracks', 'focus on 90s'" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
@@ -141,7 +160,7 @@ export default function AiDjTool() {
 
         {(isLoading || result) && (
           <div className="mt-8">
-            <h3 className="text-xl font-semibold mb-4 font-headline">{isLoading ? 'Generating your mix...' : 'Your AI-Generated Mix'}</h3>
+            <h3 className="text-xl font-semibold mb-4 font-headline">{isLoading ? 'Generating your mix...' : 'Your Generated Mix'}</h3>
             {isLoading && (
               <div className="space-y-6">
                 <div className="space-y-2">
@@ -162,13 +181,11 @@ export default function AiDjTool() {
             {!isLoading && result && (
               <Card className="bg-secondary/50">
                 <CardHeader>
-                  <CardTitle>Mix Description</CardTitle>
+                  <CardTitle>Suggested Tracks:</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground">{result.mixDescription}</p>
-                  <h4 className="font-semibold mt-6 mb-4">Suggested Tracks:</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {result.suggestedTracks.map((song, index) => (
+                    {result.map((song, index) => (
                       <SongCard key={index} song={song} onAdd={() => handleAddSong(song)} />
                     ))}
                   </div>
