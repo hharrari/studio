@@ -26,16 +26,11 @@ export default function MusicSuggestions() {
 
   const songsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    const songsCollection = collection(firestore, 'songs');
-    if (selectedGenre) {
-      return query(
-        songsCollection,
-        where('genre', '==', selectedGenre),
-        limit(12)
-      );
-    }
-    // Return null or a default query if no genre is selected
-    return query(songsCollection, where('genre', '==', 'Pop'), limit(12));
+    return query(
+      collection(firestore, 'songs'),
+      where('genre', '==', selectedGenre),
+      limit(12)
+    );
   }, [firestore, selectedGenre]);
 
   const { data: songs, isLoading } = useCollection<Song>(songsQuery);

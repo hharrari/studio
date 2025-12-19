@@ -82,8 +82,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
@@ -140,21 +139,53 @@
           ],
           "initialData": [
             { "songName": "Blinding Lights", "artistName": "The Weeknd", "genre": "Pop" },
+            { "songName": "Shape of You", "artistName": "Ed Sheeran", "genre": "Pop" },
+            { "songName": "Uptown Funk", "artistName": "Mark Ronson ft. Bruno Mars", "genre": "Pop" },
             { "songName": "Bohemian Rhapsody", "artistName": "Queen", "genre": "Rock" },
+            { "songName": "Stairway to Heaven", "artistName": "Led Zeppelin", "genre": "Rock" },
+            { "songName": "Hotel California", "artistName": "Eagles", "genre": "Rock" },
             { "songName": "Sicko Mode", "artistName": "Travis Scott", "genre": "Hip-Hop" },
+            { "songName": "God's Plan", "artistName": "Drake", "genre": "Hip-Hop" },
+            { "songName": "Lose Yourself", "artistName": "Eminem", "genre": "Hip-Hop" },
             { "songName": "No Scrubs", "artistName": "TLC", "genre": "R&B" },
+            { "songName": "Doo Wop (That Thing)", "artistName": "Lauryn Hill", "genre": "R&B" },
+            { "songName": "Crazy in Love", "artistName": "Beyoncé ft. Jay-Z", "genre": "R&B" },
             { "songName": "Strobe", "artistName": "deadmau5", "genre": "Electronic" },
+            { "songName": "Around the World", "artistName": "Daft Punk", "genre": "Electronic" },
+            { "songName": "Levels", "artistName": "Avicii", "genre": "Electronic" },
             { "songName": "So What", "artistName": "Miles Davis", "genre": "Jazz" },
+            { "songName": "Take Five", "artistName": "The Dave Brubeck Quartet", "genre": "Jazz" },
+            { "songName": "Fly Me to the Moon", "artistName": "Frank Sinatra", "genre": "Jazz" },
             { "songName": "Symphony No. 5", "artistName": "Ludwig van Beethoven", "genre": "Classical" },
+            { "songName": "The Four Seasons", "artistName": "Antonio Vivaldi", "genre": "Classical" },
+            { "songName": "Für Elise", "artistName": "Ludwig van Beethoven", "genre": "Classical" },
             { "songName": "Jolene", "artistName": "Dolly Parton", "genre": "Country" },
+            { "songName": "I Will Always Love You", "artistName": "Dolly Parton", "genre": "Country" },
+            { "songName": "Friends in Low Places", "artistName": "Garth Brooks", "genre": "Country" },
             { "songName": "Three Little Birds", "artistName": "Bob Marley", "genre": "Reggae" },
+            { "songName": "No Woman, No Cry", "artistName": "Bob Marley & The Wailers", "genre": "Reggae" },
+            { "songName": "Redemption Song", "artistName": "Bob Marley & The Wailers", "genre": "Reggae" },
             { "songName": "The Less I Know The Better", "artistName": "Tame Impala", "genre": "Indie" },
+            { "songName": "Ho Hey", "artistName": "The Lumineers", "genre": "Indie" },
+            { "songName": "Pumped Up Kicks", "artistName": "Foster the People", "genre": "Indie" },
             { "songName": "Smells Like Teen Spirit", "artistName": "Nirvana", "genre": "Alternative" },
+            { "songName": "Wonderwall", "artistName": "Oasis", "genre": "Alternative" },
+            { "songName": "Creep", "artistName": "Radiohead", "genre": "Alternative" },
             { "songName": "Master of Puppets", "artistName": "Metallica", "genre": "Metal" },
+            { "songName": "Enter Sandman", "artistName": "Metallica", "genre": "Metal" },
+            { "songName": "Chop Suey!", "artistName": "System Of A Down", "genre": "Metal" },
             { "songName": "The Times They Are a-Changin'", "artistName": "Bob Dylan", "genre": "Folk" },
+            { "songName": "Hallelujah", "artistName": "Leonard Cohen", "genre": "Folk" },
+            { "songName": "Blowin' in the Wind", "artistName": "Bob Dylan", "genre": "Folk" },
             { "songName": "The Thrill Is Gone", "artistName": "B.B. King", "genre": "Blues" },
+            { "songName": "Sweet Home Chicago", "artistName": "Robert Johnson", "genre": "Blues" },
+            { "songName": "Cross Road Blues", "artistName": "Robert Johnson", "genre": "Blues" },
             { "songName": "Get Up (I Feel Like Being a) Sex Machine", "artistName": "James Brown", "genre": "Funk" },
-            { "songName": "Respect", "artistName": "Aretha Franklin", "genre": "Soul" }
+            { "songName": "Super Freak", "artistName": "Rick James", "genre": "Funk" },
+            { "songName": "Flash Light", "artistName": "Parliament", "genre": "Funk" },
+            { "songName": "Respect", "artistName": "Aretha Franklin", "genre": "Soul" },
+            { "songName": "A Change Is Gonna Come", "artistName": "Sam Cooke", "genre": "Soul" },
+            { "songName": "(Sittin' On) The Dock of the Bay", "artistName": "Otis Redding", "genre": "Soul" }
           ]
         }
       }
