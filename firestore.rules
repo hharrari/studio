@@ -1,0 +1,163 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership security model.
+ * All data is considered private and can only be accessed by the user who owns it.
+ * There is no concept of public data or shared access in this model.
+ *
+ * Data Structure: The entire data model is hierarchical and user-centric. All
+ * user-specific data (profiles, suggestions, playlists, preferences) is stored
+ * in subcollections under a main `/users/{userId}` document, where `{userId}`
+ * corresponds to the user's Firebase Authentication UID.
+ *
+ * Key Security Decisions:
+ * - User Enumeration is Disallowed: Listing documents from the top-level `/users`
+ *   collection is explicitly forbidden to prevent attackers from scraping a list
+ *   of all users.
+ * - Strict Path-Based Ownership: All rules rely on the `{userId}` wildcard in
+ *   the path to determine ownership. A user can only access data within their
+ *   own data tree (i.e., `/users/THEIR_OWN_UID/...`).
+ * - Default Deny: Access is implicitly denied for any path not explicitly matched.
+ *
+ * Denormalization for Authorization: To ensure fast and secure authorization,
+ * a `userId` field is denormalized (copied) onto every document within a user's
+ * subcollections (e.g., MusicSuggestion, Playlist). This allows rules to check
+ * for ownership by looking directly at the document's data without needing
+ * slow and costly `get()` calls to parent documents. This also ensures
+ * relational integrity between the document's path and its content.
+ *
+ * Structural Segregation: Each type of user-owned data (music suggestions,
+ * playlists, preferences) is stored in its own dedicated subcollection. This
+ * provides strong data isolation and simplifies security rules, as a rule for
+ * one path does not need to consider other data types.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the requested userId.
+     * This is the primary function for verifying document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies ownership for an existing document. Used for update and delete
+     * operations to prevent acting on documents that do not exist.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * On create, validates that the User document's internal `id` field
+     * matches the document's ID in the path ({userId}).
+     */
+    function hasValidUserDataOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * On update, ensures the User document's `id` field is immutable.
+     */
+    function hasImmutableUserData() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * On create, validates that a subcollection document's internal `userId`
+     * field matches the `userId` from the path. This enforces the ownership link.
+     */
+    function hasValidSubcollectionDataOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * On update, ensures a subcollection document's `userId` ownership field
+     * is immutable.
+     */
+    function hasImmutableSubcollectionData() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+
+    // ----------------------------------------------------------------------
+    // Collection Rules
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Controls access to a user's own profile document.
+     * @path /users/{userId}
+     * @allow A user (UID 'user123') creating their own user profile document at `/users/user123`. (create)
+     * @deny A user (UID 'user456') trying to read another user's profile at `/users/user123`. (get)
+     * @deny Any user, authenticated or not, trying to list all documents in the `/users` collection. (list)
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && hasValidUserDataOnCreate(userId);
+      allow update: if isExistingOwner(userId) && hasImmutableUserData();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Controls access to a user's music suggestions.
+       * @path /users/{userId}/musicSuggestions/{musicSuggestionId}
+       * @allow A user (UID 'user123') reading a music suggestion at `/users/user123/musicSuggestions/sugg_abc`. (get, list)
+       * @allow A user (UID 'user123') creating a new suggestion with `userId: 'user123'` in the data. (create)
+       * @deny A user (UID 'user456') trying to delete a suggestion at `/users/user123/musicSuggestions/sugg_abc`. (delete)
+       * @principle Enforces document ownership and validates relational integrity between a subcollection document and its parent user.
+       */
+      match /musicSuggestions/{musicSuggestionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidSubcollectionDataOnCreate(userId);
+        allow update: if isExistingOwner(userId) && hasImmutableSubcollectionData();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Controls access to a user's playlists.
+       * @path /users/{userId}/playlists/{playlistId}
+       * @allow A user (UID 'user123') reading a playlist at `/users/user123/playlists/pl_abc`. (get, list)
+       * @allow A user (UID 'user123') creating a new playlist with `userId: 'user123'` in the data. (create)
+       * @deny A user (UID 'user456') trying to update a playlist at `/users/user123/playlists/pl_abc`. (update)
+       * @principle Enforces document ownership and validates relational integrity between a subcollection document and its parent user.
+       */
+      match /playlists/{playlistId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidSubcollectionDataOnCreate(userId);
+        allow update: if isExistingOwner(userId) && hasImmutableSubcollectionData();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Controls access to a user's preferences.
+       * @path /users/{userId}/preferences/{preferenceId}
+       * @allow A user (UID 'user123') reading a preference at `/users/user123/preferences/pref_abc`. (get, list)
+       * @allow A user (UID 'user123') creating a new preference with `userId: 'user123'` in the data. (create)
+       * @deny A user (UID 'user456') trying to delete a preference at `/users/user123/preferences/pref_abc`. (delete)
+       * @principle Enforces document ownership and validates relational integrity between a subcollection document and its parent user.
+       */
+      match /preferences/{preferenceId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidSubcollectionDataOnCreate(userId);
+        allow update: if isExistingOwner(userId) && hasImmutableSubcollectionData();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}
