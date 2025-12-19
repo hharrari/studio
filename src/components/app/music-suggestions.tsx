@@ -96,7 +96,7 @@ export default function MusicSuggestions() {
                   onAdd={() => handleAddSong(song)}
                 />
               ))}
-            </div>
+            </div>//
           )}
           {!isLoading && (!songs || songs.length === 0) && (
             <div className="text-center text-muted-foreground py-12">
