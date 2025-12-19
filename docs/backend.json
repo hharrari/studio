@@ -85,9 +85,9 @@
           "type": "string",
           "description": "Name of the playlist."
         },
-        "musicSuggestionIds": {
+        "songs": {
           "type": "array",
-          "description": "References to MusicSuggestions. (Relationship: Playlist 1:N MusicSuggestion)",
+          "description": "A list of songs in the playlist.",
           "items": {
             "type": "string"
           }
@@ -97,7 +97,7 @@
         "id",
         "userId",
         "name",
-        "musicSuggestionIds"
+        "songs"
       ]
     },
     "Preference": {
@@ -211,6 +211,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure security, scalability, and ease of debugging, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. We are using Firebase Authentication for user sign-in and sign-out. Path-based ownership is used for user-specific data. Collections are segregated based on security requirements, so there's only one type of document in each collection.\n\nUsers: Each user has their own dedicated document under /users/{userId}. This ensures that user data is isolated and easily secured with rules based on request.auth.uid.\n\nMusic Suggestions: Music suggestions are stored under /users/{userId}/musicSuggestions/{musicSuggestionId}, reflecting a 1:N relationship. This structure facilitates easy retrieval of suggestions for a specific user and simplifies security rules based on user ID.\n\nPlaylists: Playlists are stored under /users/{userId}/playlists/{playlistId}, also following a 1:N relationship. This structure is similar to music suggestions, allowing easy retrieval and secure management of playlists per user. The musicSuggestionIds array within the Playlist document establishes the relationship between playlists and music suggestions.\n\nPreferences: User preferences are stored under /users/{userId}/preferences/{preferenceId}, maintaining the 1:N relationship. This structure ensures that preferences are easily accessible and securely managed for each user.\n\nAuthorization Independence (Denormalization): The userId is present in the MusicSuggestion, Playlist, and Preference documents. This denormalization is CRUCIAL. It allows security rules to validate that the user accessing the data matches the userId within the document, WITHOUT needing to perform a get() operation to the parent user document. This independence is vital for atomic operations (transactions/batches) and simplifies debugging.\n\nQAPs (Rules are not Filters): The structure, especially the segregation of data by user ID, enables secure list operations. Rules can easily check that request.auth.uid matches the userId in the path, ensuring that users can only list data they own. The path based ownership enables easy security rules that does not require filtering."
+    "reasoning": "The Firestore structure is designed to ensure security, scalability, and ease of debugging, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. We are using Firebase Authentication for user sign-in and sign-out. Path-based ownership is used for user-specific data. Collections are segregated based on security requirements, so there's only one type of document in each collection.\\n\\nUsers: Each user has their own dedicated document under /users/{userId}. This ensures that user data is isolated and easily secured with rules based on request.auth.uid.\\n\\nMusic Suggestions: Music suggestions are stored under /users/{userId}/musicSuggestions/{musicSuggestionId}, reflecting a 1:N relationship. This structure facilitates easy retrieval of suggestions for a specific user and simplifies security rules based on user ID.\\n\\nPlaylists: Playlists are stored under /users/{userId}/playlists/{playlistId}, also following a 1:N relationship. This structure is similar to music suggestions, allowing easy retrieval and secure management of playlists per user. The musicSuggestionIds array within the Playlist document establishes the relationship between playlists and music suggestions.\\n\\nPreferences: User preferences are stored under /users/{userId}/preferences/{preferenceId}, maintaining the 1:N relationship. This structure ensures that preferences are easily accessible and securely managed for each user.\\n\\nAuthorization Independence (Denormalization): The userId is present in the MusicSuggestion, Playlist, and Preference documents. This denormalization is CRUCIAL. It allows security rules to validate that the user accessing the data matches the userId within the document, WITHOUT needing to perform a get() operation to the parent user document. This independence is vital for atomic operations (transactions/batches) and simplifies debugging.\\n\\nQAPs (Rules are not Filters): The structure, especially the segregation of data by user ID, enables secure list operations. Rules can easily check that request.auth.uid matches the userId in the path, ensuring that users can only list data they own. The path based ownership enables easy security rules that does not require filtering."
   }
 }

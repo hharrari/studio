@@ -3,13 +3,19 @@
 import { usePlaylist } from '@/hooks/use-playlist';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trash, Music, ListX } from 'lucide-react';
+import { Trash, Music, ListX, Save } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { useUser, useFirestore } from '@/firebase';
+import { addDoc, collection } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function Playlist() {
   const { playlist, removeSong, clearPlaylist } = usePlaylist();
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const handleClear = () => {
     clearPlaylist();
@@ -18,12 +24,47 @@ export default function Playlist() {
     });
   };
 
-  const handleSave = () => {
-    toast({
-        title: 'Playlist "saved"!',
-        description: "In a real app, this would save to your account.",
-    });
-  }
+  const handleSave = async () => {
+    if (!user || !firestore) {
+      toast({
+        title: 'Error',
+        description: 'You must be logged in to save a playlist.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const playlistData = {
+      userId: user.uid,
+      name: `My Playlist ${new Date().toLocaleDateString()}`,
+      songs: playlist,
+    };
+
+    try {
+      const playlistCollection = collection(firestore, 'users', user.uid, 'playlists');
+      await addDoc(playlistCollection, playlistData)
+        .catch((serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: playlistCollection.path,
+                operation: 'create',
+                requestResourceData: playlistData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
+
+      toast({
+        title: 'Playlist saved!',
+        description: 'Your playlist has been saved to your account.',
+      });
+    } catch (error) {
+      console.error('Error saving playlist: ', error);
+      toast({
+        title: 'Uh oh! Something went wrong.',
+        description: 'Could not save playlist. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
 
   if (playlist.length === 0) {
     return (
@@ -58,7 +99,10 @@ export default function Playlist() {
       </ScrollArea>
       <Separator className="my-4" />
       <div className="flex flex-col space-y-2">
-         <Button onClick={handleSave}>Save Playlist</Button>
+         <Button onClick={handleSave}>
+          <Save className="mr-2 h-4 w-4" />
+          Save Playlist
+        </Button>
         <Button variant="outline" onClick={handleClear}>
           <ListX className="mr-2 h-4 w-4" />
           Clear Playlist
